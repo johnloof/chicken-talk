@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chicken Talk DSP tests</title>
+<style>
+  body { font: 13px/1.4 system-ui, sans-serif; margin: 1em; }
+  table { border-collapse: collapse; }
+  td, th { border: 1px solid #ccc; padding: 2px 6px; text-align: left; vertical-align: top; }
+  .pass { color: #070; } .fail { color: #b00; font-weight: bold; }
+  #result { font-size: 16px; font-weight: bold; margin: 1em 0; }
+</style>
+</head>
+<body>
+<h1>Chicken Talk DSP tests</h1>
+<p>Runs <code>phone_tests/vectors.json</code> (Python reference) through <code>phone/js</code>.</p>
+<div id="status">running...</div>
+<table id="table"><thead><tr><th>test</th><th>status</th><th>detail</th></tr></thead><tbody></tbody></table>
+<h2>Timings</h2>
+<ul id="timings"></ul>
+<div id="result">RESULT: pending</div>
+<script type="module" src="./dsp_test.js"></script>
+</body>
+</html>

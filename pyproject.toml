@@ -1,0 +1,34 @@
+[project]
+name = "chicken-talk"
+version = "0.1.0"
+description = "Listen to chicken vocalizations, interpret them in English, and play chicken sounds from English phrases."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.11",
+    "pandas>=2.1",
+    "soundfile>=0.12",
+    "sounddevice>=0.4",
+    "librosa>=0.10",
+    "scikit-learn>=1.4",
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+chicken-talk = "chicken_talk.app:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["chicken_talk", "chicken_talk.web"]
+
+[tool.setuptools.package-data]
+chicken_talk = ["phrases.json"]
+"chicken_talk.web" = ["static/*"]

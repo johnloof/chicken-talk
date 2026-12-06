@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# Data (large / re-downloadable). Keep curated metadata tracked.
+data/raw/
+data/clips/
+*.wav
+*.zip
+*.part
+
+# IDE (per-user files)
+.idea/workspace.xml
+.idea/shelf/
+.idea/misc.xml
+data/playback_log.json
+data/models/
+data/negatives/
+data/teach/
+data/web/
+phone_tests/vectors.json
+phone_tests/*.wav
+
+# Secrets
+.freesound_key

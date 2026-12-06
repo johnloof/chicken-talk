@@ -1,0 +1,204 @@
+{
+  "_comment": "Vocabulary linking chicken vocalizations to English interpretations. 'vocalization' is the clip category the sound is played from (see docs/design.md). 'evidence': strong/moderate = published research, anecdotal = keeper lore. 'playback_caution' phrases need confirmation before playing; 'warning' explains why (the flock has hens, a rooster and chicks). 'recognition' says how (or whether) the app can recognise the sound; 'sources' lists the evidence.",
+  "phrases": [
+    {
+      "id": "cluck",
+      "english": "I'm here. All's well.",
+      "vocalization": "cluck",
+      "producer": "hen",
+      "evidence": "moderate",
+      "playback_caution": false,
+      "notes": "Ordinary clucking while foraging keeps the flock in touch. Chickens have about 24 graded vocal signals (Collias 1987); everyday clucks are the commonest.",
+      "recognition": "By sound: the classifier recognises clucking.",
+      "sources": [
+        "Collias 1987, Condor 89:510"
+      ]
+    },
+    {
+      "id": "food_call",
+      "english": "Food here, come eat!",
+      "vocalization": "food_call",
+      "producer": "rooster (also hens with chicks)",
+      "evidence": "strong",
+      "playback_caution": false,
+      "notes": "Rapid 'tuk-tuk-tuk' pulses, bouts of about 0.9 s, often with tidbitting (picking up and dropping food). Roosters call more for better food and when a hen is near; hens approach and look down for food even when the call is played back without the rooster (functionally referential).",
+      "recognition": "By sound, tentative: clucking with fast pulses (about 5-12 per second) lasting under about 2 s.",
+      "sources": [
+        "Marler, Dufty & Pickert 1986, Anim Behav (food calling and food quality)",
+        "Evans & Evans 1999, Proc R Soc B (food calls are functionally referential)",
+        "McGrath et al. 2024, R Soc Open Sci (doi:10.1098/rsos.231284)"
+      ]
+    },
+    {
+      "id": "contentment_trill",
+      "english": "All's well, I'm comfy.",
+      "vocalization": "contentment_trill",
+      "producer": "hen",
+      "evidence": "moderate",
+      "playback_caution": false,
+      "notes": "A soft, low, rolling purr, for example while dust-bathing or settling to roost. Trills are counted as positive welfare signs.",
+      "recognition": "By sound, tentative: a soft low cluck sound with very fast pulses (more than about 15 per second).",
+      "sources": [
+        "Manteuffel, Puppe & Schön 2004, Appl Anim Behav Sci 88:163",
+        "Collias 1987, Condor 89:510"
+      ]
+    },
+    {
+      "id": "egg_song",
+      "english": "I laid an egg!",
+      "vocalization": "cackle",
+      "producer": "hen (roosters sometimes join in)",
+      "evidence": "moderate",
+      "playback_caution": false,
+      "notes": "The laying cackle: several short 'buk' notes then a long accented 'ba-GAWK', repeated for 10-60 s after laying.",
+      "warning": "",
+      "recognition": "By sound: the classifier recognises cackling.",
+      "sources": [
+        "Collias 1987, Condor 89:510",
+        "Laleye et al. 2024, arXiv 2401.09880 (egg-laying call class)"
+      ]
+    },
+    {
+      "id": "crow",
+      "english": "This is my territory!",
+      "vocalization": "crow",
+      "producer": "rooster",
+      "evidence": "strong",
+      "playback_caution": true,
+      "notes": "4-5 harmonic syllables over about 1.5-3 s. Roosters crow to advertise themselves and answer rivals' crows; the top-ranking rooster usually crows first.",
+      "warning": "A strange rooster's crow can make your rooster crow back over and over, or turn aggressive towards people or other birds. It is also loud for neighbours.",
+      "recognition": "By sound: the classifier recognises crowing.",
+      "sources": [
+        "Shimmura et al. 2015, Sci Rep (social rank and crowing order)",
+        "Collias 1987, Condor 89:510"
+      ]
+    },
+    {
+      "id": "aerial_alarm",
+      "english": "Hawk! Take cover!",
+      "vocalization": "aerial_alarm",
+      "producer": "rooster",
+      "evidence": "strong",
+      "playback_caution": true,
+      "notes": "A single noisy, wavering scream, 0.4-2.2 s (mean about 1 s), dominant frequency about 1 kHz. Hens crouch, look up and run for cover. Closer or faster raptors give shorter, louder, lower calls.",
+      "warning": "This tells your flock a hawk is overhead. They will freeze, crouch or bolt for cover, which is frightening and can cause injuries. Don't play it without a specific reason.",
+      "recognition": "By sound, tentative: an alarm sound made of one long, noisy note.",
+      "sources": [
+        "Evans, Evans & Marler 1993, Anim Behav 46:23",
+        "Wilson & Evans 2012, Anim Behav 83:535"
+      ]
+    },
+    {
+      "id": "ground_alarm",
+      "english": "Predator on the ground! Watch out!",
+      "vocalization": "ground_alarm",
+      "producer": "hen or rooster",
+      "evidence": "strong",
+      "playback_caution": true,
+      "notes": "A loud series of broadband pulses ('kuk-kuk-kuk-KAAH'). Birds stand tall and scan the horizon.",
+      "warning": "This tells your flock a fox or dog is nearby. It frightens the birds and can set off the whole flock calling. Don't play it without a specific reason.",
+      "recognition": "By sound, tentative: an alarm sound made of a series of loud pulses.",
+      "sources": [
+        "Evans, Evans & Marler 1993, Anim Behav 46:23",
+        "Wilson & Evans 2012, Anim Behav 83:535"
+      ]
+    },
+    {
+      "id": "distress_squawk",
+      "english": "Help! I've been caught!",
+      "vocalization": "distress_squawk",
+      "producer": "any",
+      "evidence": "moderate",
+      "playback_caution": true,
+      "notes": "Loud, harsh, broadband screams given when a bird is grabbed or restrained.",
+      "warning": "This is the sound of a bird being caught. It upsets the whole flock. Don't play it.",
+      "recognition": "Not separately: it is heard as an alarm sound.",
+      "sources": [
+        "Collias 1987, Condor 89:510",
+        "Manteuffel, Puppe & Schön 2004, Appl Anim Behav Sci 88:163"
+      ]
+    },
+    {
+      "id": "gakel",
+      "english": "I'm frustrated. I can't get what I want.",
+      "vocalization": "gakel",
+      "producer": "hen",
+      "evidence": "strong",
+      "playback_caution": false,
+      "notes": "A harsh call of a few long syllables, about 3.8 s per bout. Hens give it when food or a nest box they expect is blocked; it is a useful welfare flag (check feed, water and nest access).",
+      "recognition": "By sound, tentative: long (over about 2.5 s), harsh, slow clucking.",
+      "sources": [
+        "Zimmerman, Koene & van Hooff 2000, Appl Anim Behav Sci (gakel call and frustration)",
+        "McGrath et al. 2024, R Soc Open Sci (doi:10.1098/rsos.231284)"
+      ]
+    },
+    {
+      "id": "whine",
+      "english": "I'm uneasy.",
+      "vocalization": "whine",
+      "producer": "hen",
+      "evidence": "moderate",
+      "playback_caution": false,
+      "notes": "A wavering, high-pitched tonal call, about 1.8 s. People hearing it rate it as negative.",
+      "recognition": "Not yet: label examples in Teach mode.",
+      "sources": [
+        "McGrath et al. 2024, R Soc Open Sci (doi:10.1098/rsos.231284)"
+      ]
+    },
+    {
+      "id": "fast_cluck",
+      "english": "Something good is coming!",
+      "vocalization": "fast_cluck",
+      "producer": "hen",
+      "evidence": "moderate",
+      "playback_caution": false,
+      "notes": "Fast clucks (about 0.9 s bouts) while hens wait for a reward they expect.",
+      "recognition": "Not yet: sounds too much like the food call; label examples in Teach mode.",
+      "sources": [
+        "McGrath et al. 2024, R Soc Open Sci (doi:10.1098/rsos.231284)"
+      ]
+    },
+    {
+      "id": "brooding_cluck",
+      "english": "Stay close, chicks.",
+      "vocalization": "brooding_cluck",
+      "producer": "broody hen",
+      "evidence": "moderate",
+      "playback_caution": false,
+      "notes": "Low, soft single clucks, about 1-3 per second, that keep chicks near their mother. Chicks approach the sound.",
+      "recognition": "Not yet: label examples in Teach mode.",
+      "sources": [
+        "Collias 1987, Condor 89:510"
+      ]
+    },
+    {
+      "id": "chick_distress",
+      "english": "I'm lost or cold. Help!",
+      "vocalization": "chick_distress",
+      "producer": "chick",
+      "evidence": "strong",
+      "playback_caution": true,
+      "notes": "Loud peeps of about 0.3 s with falling pitch, repeated several times a second, when a chick is isolated, cold or hungry. Also called the contact call: it brings the hen over.",
+      "warning": "A broody hen will search for the 'lost' chick, and other chicks may get upset. Play it rarely.",
+      "recognition": "By sound: the classifier recognises distress peeps (trained on labelled chick calls).",
+      "sources": [
+        "Chick Call Dataset, Zenodo record 6655837 (CC-BY-4.0), https://zenodo.org/records/6655837",
+        "Marx, Leppelt & Ellendorff 2001, Appl Anim Behav Sci (chick vocalisation during isolation)"
+      ]
+    },
+    {
+      "id": "chick_pleasure",
+      "english": "I'm warm and happy.",
+      "vocalization": "chick_pleasure",
+      "producer": "chick",
+      "evidence": "strong",
+      "playback_caution": false,
+      "notes": "Soft, short (about 0.13 s) peeps with rising pitch, for example when chicks are warm, fed or with their hen.",
+      "recognition": "By sound: the classifier recognises pleasure peeps (trained on labelled chick calls).",
+      "sources": [
+        "Chick Call Dataset, Zenodo record 6655837 (CC-BY-4.0), https://zenodo.org/records/6655837",
+        "Marx, Leppelt & Ellendorff 2001, Appl Anim Behav Sci (chick vocalisation during isolation)"
+      ]
+    }
+  ]
+}

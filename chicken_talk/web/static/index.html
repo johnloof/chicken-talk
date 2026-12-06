@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Chicken Talk</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#feed-section">Skip to conversation feed</a>
+
+  <header class="app-header">
+    <div class="header-row">
+      <h1 class="app-title"><span aria-hidden="true">&#x1F414;</span> Chicken Talk</h1>
+      <p class="conn" id="conn" role="status" aria-live="polite">
+        <span class="conn-dot" aria-hidden="true"></span>
+        <span id="conn-text">Connecting…</span>
+      </p>
+      <button type="button" id="stop-all" class="btn btn-stop">Stop everything</button>
+    </div>
+    <dl class="status-bar" aria-label="Current status">
+      <div><dt>Mode</dt><dd id="st-mode" class="mode-pill">—</dd></div>
+      <div><dt>Source</dt><dd id="st-source">—</dd></div>
+      <div><dt>Recording</dt><dd id="st-recording">—</dd></div>
+      <div><dt>Plays left this minute</dt><dd id="st-plays">—</dd></div>
+      <div id="st-audio-out-wrap" hidden><dt>Speakers</dt><dd id="st-audio-out">—</dd></div>
+    </dl>
+    <p id="host-warning" class="alert alert-warning" role="alert" hidden></p>
+  </header>
+
+  <div class="layout">
+    <div class="controls">
+
+      <section class="panel" id="speak-panel" aria-labelledby="speak-h">
+        <h2 id="speak-h">Speak</h2>
+        <div class="field">
+          <label for="phrase-select">What do you want to say?</label>
+          <select id="phrase-select" disabled>
+            <option>Loading phrases…</option>
+          </select>
+        </div>
+        <div id="phrase-info" class="phrase-info" aria-live="polite">
+          <p><span class="muted">How sure are we of this meaning?</span>
+            <span id="phrase-evidence" class="evidence"></span></p>
+          <p id="phrase-notes" class="notes"></p>
+          <p id="phrase-recognition" class="notes"></p>
+          <details id="phrase-sources" hidden>
+            <summary>Sources</summary>
+            <ul id="phrase-sources-list" class="notes"></ul>
+          </details>
+        </div>
+
+        <div id="caution-box" class="alert alert-danger" hidden>
+          <p><strong>Caution:</strong> <span id="caution-text"></span></p>
+          <label class="check">
+            <input type="checkbox" id="caution-confirm">
+            I understand
+          </label>
+        </div>
+
+        <div class="field">
+          <label for="speak-volume">Volume <output id="speak-volume-out" for="speak-volume"></output></label>
+          <input type="range" id="speak-volume" min="0.05" max="0.8" step="0.01" value="0.5">
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-preview" class="btn">Preview here</button>
+          <button type="button" id="btn-play" class="btn btn-primary">Play to flock</button>
+        </div>
+        <p class="hint">“Preview here” plays in this browser only — only you hear this, not the birds.</p>
+        <p id="speak-error" class="alert alert-danger" role="alert" hidden></p>
+        <audio id="preview-audio" controls preload="none" hidden></audio>
+      </section>
+
+      <section class="panel" id="listen-panel" aria-labelledby="listen-h">
+        <h2 id="listen-h">Listen</h2>
+        <label class="check">
+          <input type="checkbox" id="listen-record" checked>
+          Save what the birds say (Teach mode)
+        </label>
+        <p class="hint">Only chicken sounds are saved. Other sounds, such as people talking, are never saved.</p>
+        <div class="btn-row">
+          <button type="button" id="btn-listen-start" class="btn btn-primary">Start listening</button>
+          <button type="button" id="btn-listen-stop" class="btn">Stop listening</button>
+        </div>
+      </section>
+
+      <section class="panel" id="conv-panel" aria-labelledby="conv-h">
+        <h2 id="conv-h">Conversation</h2>
+        <p class="hint">The app listens and answers your birds automatically.</p>
+        <form id="conv-form" novalidate>
+          <fieldset id="conv-fieldset">
+            <legend class="visually-hidden">Conversation settings</legend>
+            <div class="field">
+              <label for="cv-open-with">Who starts?</label>
+              <select id="cv-open-with">
+                <option value="cluck">The app starts with a cluck</option>
+                <option value="none">Wait for my birds to start</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cv-prompt-after">If the flock is quiet, cluck again after (s, 0 = never)</label>
+              <input type="number" id="cv-prompt-after" min="0" max="600" step="10">
+            </div>
+            <label class="check"><input type="checkbox" id="cv-reply-clucks"> Answer clucks with a cluck</label>
+            <label class="check"><input type="checkbox" id="cv-reply-chicks"> Answer a chick in distress with a hen's cluck</label>
+            <div class="field">
+              <label for="cv-chick-pleasure">When chicks peep happily</label>
+              <select id="cv-chick-pleasure">
+                <option value="none">Don't reply (recommended)</option>
+                <option value="brooding_cluck">Reply with a brooding cluck ("Stay close, chicks.")</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cv-cackle">When a hen sings the egg song</label>
+              <select id="cv-cackle">
+                <option value="none">Don't reply (recommended)</option>
+                <option value="egg_song">Cackle back</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cv-crow">When the rooster crows</label>
+              <select id="cv-crow">
+                <option value="none">Don't reply (recommended)</option>
+                <option value="crow">Crow back</option>
+              </select>
+            </div>
+            <div id="cv-crow-warning" class="alert alert-danger" hidden>
+              <p><strong>Caution:</strong> a strange rooster's crow can make your rooster crow back over and
+                over, or turn aggressive towards people or other birds. It is also loud for neighbours.</p>
+              <label class="check"><input type="checkbox" id="cv-crow-confirm"> I understand</label>
+            </div>
+            <p class="hint">Alarm calls, distress squawks, food calls and the frustration call (gakel) are never
+              answered. Replies only use sounds the app has recordings of.</p>
+            <div class="field">
+              <label for="cv-volume">Reply volume <output id="cv-volume-out" for="cv-volume"></output></label>
+              <input type="range" id="cv-volume" min="0.05" max="0.8" step="0.01" value="0.4">
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="cv-min-delay">Wait at least (s)</label>
+                <input type="number" id="cv-min-delay" min="0" max="30" step="0.1" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="cv-max-delay">Wait at most (s)</label>
+                <input type="number" id="cv-max-delay" min="0" max="30" step="0.1" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="cv-max-replies">Max replies</label>
+                <input type="number" id="cv-max-replies" min="1" max="500" step="1" inputmode="numeric">
+              </div>
+              <div class="field">
+                <label for="cv-max-minutes">Max minutes</label>
+                <input type="number" id="cv-max-minutes" min="1" max="240" step="1" inputmode="numeric">
+              </div>
+            </div>
+            <label class="check"><input type="checkbox" id="cv-record"> Save the birds' sounds (Teach mode)</label>
+          </fieldset>
+          <p id="conv-error" class="alert alert-danger" role="alert" hidden></p>
+          <div id="conv-running" class="conv-running" aria-live="polite" hidden>
+            <p>Replies: <strong id="conv-replies">0 / 0</strong></p>
+            <p>Time left: <strong id="conv-remaining">—</strong></p>
+          </div>
+          <div class="btn-row">
+            <button type="submit" id="btn-conv-start" class="btn btn-primary">Start conversation</button>
+            <button type="button" id="btn-conv-stop" class="btn">Stop conversation</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" id="devices-panel" aria-labelledby="devices-h">
+        <h2 id="devices-h">Audio devices</h2>
+        <div class="field">
+          <label for="dev-input">Microphone</label>
+          <select id="dev-input" disabled></select>
+        </div>
+        <div class="field">
+          <label for="dev-output">Speakers</label>
+          <select id="dev-output" disabled></select>
+        </div>
+        <p id="dev-hint" class="hint">Devices can only be changed while idle.</p>
+        <p id="dev-error" class="alert alert-warning" hidden></p>
+        <button type="button" id="btn-dev-refresh" class="btn btn-small">Refresh device list</button>
+      </section>
+    </div>
+
+    <main class="feed-wrap" id="feed-section" aria-labelledby="feed-h" tabindex="-1">
+      <div class="feed-toolbar">
+        <h2 id="feed-h">What we heard and said</h2>
+        <label class="check">
+          <input type="checkbox" id="show-other">
+          Show non-chicken sounds
+        </label>
+      </div>
+      <ol id="feed" class="feed hide-other" aria-live="polite" aria-relevant="additions"></ol>
+      <p id="feed-empty" class="feed-empty">Nothing yet. Start listening, or play a sound to your flock.</p>
+      <button type="button" id="btn-jump-latest" class="btn btn-small jump-latest" hidden>Jump to latest ↓</button>
+    </main>
+  </div>
+
+  <footer class="welfare" aria-labelledby="welfare-h">
+    <h2 id="welfare-h">Bird welfare</h2>
+    <ul>
+      <li>Keep the volume near a real hen's level — no louder than your own birds.</li>
+      <li>Stop if the flock seems stressed: crouching, freezing, running for cover, or alarm calls.</li>
+      <li>Alarm calls, crowing and chick distress peeps need confirmation: they can frighten the flock,
+        provoke your rooster or upset a broody hen.</li>
+      <li>Welfare notices in the feed (alarm, frustration, a chick calling in distress) are worth checking on.</li>
+      <li>Use headphones when reviewing clips so the birds don't hear them.</li>
+      <li>Don't loop sounds for long — short exchanges, then a break.</li>
+    </ul>
+  </footer>
+
+  <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>

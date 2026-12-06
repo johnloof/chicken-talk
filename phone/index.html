@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#e8a33d" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c1b17" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Listen to your chickens and talk back with real chicken sounds. Runs entirely on your phone.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Chicken Talk">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <title>Chicken Talk</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-row">
+      <img class="logo" src="icons/icon-192.png" alt="" width="36" height="36">
+      <h1>Chicken Talk</h1>
+      <button type="button" id="stop-all" class="btn btn-small btn-quiet" hidden>Stop all</button>
+    </div>
+    <p id="status-line" class="status-line status-idle" role="status" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span><span id="status-text">Loading…</span>
+    </p>
+  </header>
+
+  <main>
+    <div id="alerts" class="alerts" aria-live="assertive"></div>
+
+    <!-- Listen ---------------------------------------------------------------->
+    <section class="card listen-card" aria-labelledby="listen-h">
+      <h2 id="listen-h" class="visually-hidden">Listen</h2>
+      <button type="button" id="btn-listen" class="big-btn" aria-pressed="false" disabled>
+        <span class="big-icon" aria-hidden="true"></span>
+        <span id="btn-listen-label" class="big-label">Tap to start listening</span>
+      </button>
+      <p id="listen-hint" class="hint center">Put the phone near the coop or run. The app listens to your chickens and tells you what they might be saying.</p>
+      <p id="wake-hint" class="hint center" hidden></p>
+    </section>
+
+    <!-- Feed ------------------------------------------------------------------>
+    <section class="card feed-card" aria-labelledby="feed-h">
+      <div class="card-head">
+        <h2 id="feed-h">What we heard and said</h2>
+        <label class="switch small">
+          <input type="checkbox" id="show-other">
+          <span>Other sounds</span>
+        </label>
+      </div>
+      <ol id="feed" class="feed hide-other" aria-live="polite" aria-relevant="additions"></ol>
+      <p id="feed-empty" class="feed-empty">Nothing yet. Tap “Start listening”, or play a sound to your chickens.</p>
+    </section>
+
+    <!-- Speak ----------------------------------------------------------------->
+    <section class="card" id="speak-card" aria-labelledby="speak-h">
+      <h2 id="speak-h">Say something to your chickens</h2>
+      <div class="field">
+        <label for="phrase-select">What do you want to say?</label>
+        <select id="phrase-select" disabled>
+          <option>Loading chicken sounds…</option>
+        </select>
+      </div>
+      <div id="phrase-info" class="phrase-info" hidden>
+        <p class="evidence-row"><span class="muted">How sure are scientists?</span>
+          <span id="phrase-evidence" class="evidence"></span></p>
+        <p id="phrase-unavailable" class="note-box" hidden></p>
+        <details id="phrase-more">
+          <summary>More about this sound</summary>
+          <p id="phrase-notes" class="small-text"></p>
+          <p id="phrase-recognition" class="small-text"></p>
+          <div id="phrase-sources-wrap" hidden>
+            <p class="small-text muted">Sources:</p>
+            <ul id="phrase-sources" class="small-text sources"></ul>
+          </div>
+        </details>
+      </div>
+
+      <div id="caution-box" class="caution" hidden>
+        <p><strong>Careful!</strong> <span id="caution-text"></span></p>
+        <label class="check"><input type="checkbox" id="caution-confirm"> <span>I understand</span></label>
+      </div>
+
+      <div class="field" id="speak-length-field" hidden>
+        <label for="speak-seconds">Length <output id="speak-seconds-out"></output></label>
+        <input type="range" id="speak-seconds" min="1" max="8" step="1" value="3">
+      </div>
+      <div class="field">
+        <label for="speak-volume">Volume <output id="speak-volume-out"></output></label>
+        <input type="range" id="speak-volume" min="0.05" max="0.8" step="0.05" value="0.5">
+      </div>
+
+      <button type="button" id="btn-play" class="btn btn-primary btn-wide" disabled>Play to chickens</button>
+      <p id="speak-error" class="msg msg-error" role="alert" hidden></p>
+      <p class="hint"><span id="plays-left">4</span> plays left this minute (at most <span id="plays-max">4</span> a minute, so your flock isn’t overwhelmed).</p>
+      <details class="hint-details">
+        <summary>Can’t hear anything?</summary>
+        <ul class="small-text">
+          <li>Turn the volume up with the buttons on the side of the iPhone.</li>
+          <li>Turn off Silent mode (the switch or Action button on the side).</li>
+          <li>While the app is listening, some iPhones play sound quietly or from the top (call) speaker. Stop listening and try again, or hold the bottom of the phone towards the birds.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- Conversation ------------------------------------------------------------>
+    <section class="card" id="conv-card" aria-labelledby="conv-h">
+      <h2 id="conv-h">Have a conversation</h2>
+      <p class="hint">The app listens and answers your chickens by itself, taking turns. It never answers alarm calls.</p>
+      <div id="conv-running" class="conv-running" hidden>
+        <p>Replies: <strong id="conv-replies">0 / 0</strong></p>
+        <p>Time left: <strong id="conv-remaining">–</strong></p>
+      </div>
+      <fieldset id="conv-fieldset">
+        <legend class="visually-hidden">Conversation settings</legend>
+        <div class="field">
+          <label for="cv-open-with">Who starts?</label>
+          <select id="cv-open-with">
+            <option value="cluck">The app starts with a cluck</option>
+            <option value="none">Wait for my chickens to start</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cv-prompt-after">If the flock is quiet, cluck again</label>
+          <select id="cv-prompt-after">
+            <option value="0">Never</option>
+            <option value="30">After 30 seconds</option>
+            <option value="60">After 1 minute</option>
+            <option value="120">After 2 minutes</option>
+            <option value="300">After 5 minutes</option>
+          </select>
+        </div>
+        <label class="switch"><input type="checkbox" id="cv-reply-clucks"> <span>Answer clucks with a cluck</span></label>
+        <label class="switch"><input type="checkbox" id="cv-reply-chicks"> <span>Answer chicks calling for help (“Stay close, chicks.”)</span></label>
+        <div class="field">
+          <label for="cv-chick-pleasure">When chicks peep happily</label>
+          <select id="cv-chick-pleasure">
+            <option value="none">Don’t answer</option>
+            <option value="brooding_cluck">Answer with a mother hen’s cluck</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cv-cackle">When a hen sings her egg song</label>
+          <select id="cv-cackle">
+            <option value="none">Don’t answer</option>
+            <option value="egg_song">Cackle back</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="cv-crow">When a rooster crows</label>
+          <select id="cv-crow">
+            <option value="none">Don’t answer (best)</option>
+            <option value="crow">Crow back</option>
+          </select>
+        </div>
+        <div id="cv-crow-warning" class="caution" hidden>
+          <p><strong>Careful!</strong> <span id="cv-crow-warning-text">A strange rooster’s crow can make your rooster crow back over and over, or turn aggressive.</span></p>
+          <label class="check"><input type="checkbox" id="cv-crow-confirm"> <span>I understand</span></label>
+        </div>
+        <div class="field">
+          <label for="cv-volume">Answer volume <output id="cv-volume-out"></output></label>
+          <input type="range" id="cv-volume" min="0.05" max="0.8" step="0.05" value="0.4">
+        </div>
+        <details class="more-settings">
+          <summary>More settings</summary>
+          <div class="field-grid">
+            <div class="field">
+              <label for="cv-max-replies">Stop after (answers)</label>
+              <input type="number" id="cv-max-replies" min="1" max="200" step="1" inputmode="numeric">
+            </div>
+            <div class="field">
+              <label for="cv-max-minutes">Stop after (minutes)</label>
+              <input type="number" id="cv-max-minutes" min="1" max="120" step="1" inputmode="numeric">
+            </div>
+          </div>
+        </details>
+      </fieldset>
+      <p id="conv-error" class="msg msg-error" role="alert" hidden></p>
+      <button type="button" id="btn-conv" class="btn btn-primary btn-wide" disabled>Start conversation</button>
+    </section>
+
+    <!-- Welfare & credits --------------------------------------------------------->
+    <section class="card welfare" aria-labelledby="welfare-h">
+      <h2 id="welfare-h">Be kind to your flock</h2>
+      <ul>
+        <li>Keep the volume low – no louder than your hens cluck.</li>
+        <li>Stop if your birds seem scared: freezing, crouching, running for cover, or giving alarm calls.</li>
+        <li>Don’t play alarm calls or a strange rooster’s crow without a good reason.</li>
+        <li>Short chats, then a break. Never leave sounds playing to the flock on its own.</li>
+        <li>If the app reports alarm or frustration calls, go and check on your birds.</li>
+        <li>The meanings are best guesses from scientists and chicken keepers – chickens don’t speak English!</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="credits">
+    <p>Everything happens on this phone: nothing you record is sent anywhere.</p>
+    <p>Chick calls: Chick Call Dataset (Zenodo 6655837), CC BY 4.0. Adult sounds: public-domain recordings
+      from Wikimedia Commons. <a href="assets/ATTRIBUTION.txt" target="_blank" rel="noopener">Full credits</a></p>
+    <p id="offline-state" class="muted"></p>
+  </footer>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <noscript><p class="msg msg-error">Chicken Talk needs JavaScript.</p></noscript>
+</body>
+</html>
