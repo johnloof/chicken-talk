@@ -10,7 +10,9 @@ Needs a free Freesound API key:
 The script searches several chicken queries (QUERIES) with a licence filter,
 keeps only CC0 and CC-BY sounds (CC-BY-NC and Sampling+ are dropped again on our
 side, in case the filter lets any through), skips clips longer than
-MAX_DURATION_S, sorts each into a clip category with
+MAX_DURATION_S, drops anything that isn't real chickens alone (toys, imitations,
+sound effects, cooking, other animals in the recording: dataset.not_chicken),
+sorts each into a clip category with
 chicken_talk.dataset.categorize (title, tags, description), downloads the HQ
 preview MP3 (originals need OAuth2), decodes it to 44.1 kHz mono WAV in
 data/raw/freesound/ and writes metadata.csv with author, licence and URL so

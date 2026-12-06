@@ -2,7 +2,7 @@
 // Paths are relative to this file, so the app works under a GitHub Pages subpath
 // (e.g. https://user.github.io/chicken-talk/). Bump VERSION whenever files change.
 
-const VERSION = 'chicken-2';
+const VERSION = 'chicken-3';
 const CACHE = `chicken-talk-${VERSION}`;
 
 const CORE = [

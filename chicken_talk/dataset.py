@@ -48,6 +48,68 @@ CATEGORY_RULES: list[tuple[str, tuple[str, ...]]] = [
     # A recording only described as a rooster is most often crowing.
     ("crow", ("rooster", "roosters", "cock", "kukuriku", "kikiriki", "chantecler")),
 ]
+# A recording is only used if it is real chickens alone. Any of these words in
+# the title, tags or description rejects it, even if it also names a chicken
+# call: fakes (toys, imitations, sound effects, synthesised), cooking, and other
+# animals or loud non-chicken sounds that would end up in the cut clips. Same
+# matching as CATEGORY_RULES. Left out on purpose: "food" and "crow" (food call,
+# rooster crow), "voice", "talking" and "conversation" (said of the birds). Strict by design: losing a good recording costs little,
+# playing a pig to the flock does not.
+NOT_CHICKEN_KEYS: tuple[str, ...] = (
+    # fakes and sound design
+    "rubber*", "toy", "toys", "plastic", "squeez*", "imitat*", "impression*", "human*", "mouth",
+    "voices", "vocalist", "kazoo*", "whistl*", "cartoon*", "toon*", "comed*", "funny",
+    "humor*", "humour*", "joke*", "sound effect*", "soundeffect*", "sound design*", "sounddesign*",
+    "foley", "synth*", "genai", "ai generated", "8 bit", "arcade", "pixel", "game", "games",
+    "video game*", "ringtone*", "alien*", "monster*", "creature*", "dinosaur*", "dino", "roar*",
+    "growl*", "zombie*", "horror", "trumpet*", "fanfare*", "music*", "instrument*", "electronic",
+    "slowed", "slown", "slow motion", "pitch shift*", "pitched down", "pitched up", "reversed",
+    # food and cooking
+    "cook", "cooking", "cooked", "fry", "fried", "frying", "roast*", "sizzl*", "kitchen*", "oven",
+    "pan", "meat", "carcass*", "omelet*", "nugget*", "recipe*",
+    # other animals
+    "pig", "pigs", "piglet*", "hog", "hogs", "oink*", "swine", "boar*", "cow", "cows", "cattle",
+    "calf", "calves", "bull", "bulls", "moo", "mooing", "goat*", "sheep", "lamb", "lambs", "ewe*",
+    "horse*", "pony", "ponies", "donkey*", "mule*", "dog", "dogs", "puppy", "puppies", "bark",
+    "barks", "barking", "cat", "cats", "kitten*", "meow*", "duck*", "drake*", "quack*", "goose",
+    "geese", "gander*", "turkey*", "gobbl*", "peacock*", "peafowl", "guinea*", "pheasant*",
+    "quail*", "pigeon*", "dove", "doves", "swan*", "emu", "emus", "ostrich*", "parrot*", "raven*",
+    "magpie*", "caw", "cawing", "seagull*", "gull", "gulls", "owl", "owls", "songbird*",
+    "birdsong*", "blackbird*", "sparrow*", "cuckoo*", "squirrel*", "frog*", "toad*", "cricket*",
+    "cicada*", "insect*", "elephant*", "lion", "lions", "tiger*", "monkey*", "zoo",
+    # people, machines and places with lots of other noise
+    "people", "children", "kids", "speech", "traffic", "car", "cars",
+    "tractor*", "motorbike*", "motorcycle*", "engine", "engines", "market*", "street*", "church*", "bell",
+    "bells", "rain", "storm*", "thunder*",
+)
+
+
+# Descriptions are free prose: links (freesound.org/people/...), credits and
+# sales pitches ("royalty-free sound effect", "great for video games", "a meat
+# breed", "she spotted a cat") use these words without the sound being fake or
+# containing them, so they only count in titles and tags.
+DESCRIPTION_IGNORES = frozenset({"people", "sound effect*", "soundeffect*", "game", "games", "video game*",
+                                 "instrument*", "meat", "funny", "cat", "cats"})
+
+
+def _strip_markup(text: str) -> str:
+    text = re.sub(r"<[^>]*>", " ", text)
+    return re.sub(r"(https?://|www\.)\S+", " ", text)
+
+
+def not_chicken(title: str = "", tags: str = "", description: str = "") -> bool:
+    """True if the title, tags or description say the recording isn't real chickens alone.
+
+    Titles and tags are checked against all of NOT_CHICKEN_KEYS; descriptions,
+    without links or HTML, against all but DESCRIPTION_IGNORES.
+    """
+    words = _words(f"{title} {tags}")
+    if any(_matches(k, words) for k in NOT_CHICKEN_KEYS):
+        return True
+    words = _words(_strip_markup(description))
+    return any(_matches(k, words) for k in NOT_CHICKEN_KEYS if k not in DESCRIPTION_IGNORES)
+
+
 # Categories the classifier is trained on (adult categories collapse into these).
 CLASSIFIER_LABEL = {
     "chick_distress": "chick_distress",
@@ -81,7 +143,10 @@ def categorize(title: str, tags: str = "", description: str = "") -> str | None:
 
     Title and tags are checked before the description, so a clip titled
     "Rooster crowing" stays "crow" even if the description mentions hens.
+    None if any of them says it isn't real chickens alone (not_chicken).
     """
+    if not_chicken(title, tags, description):
+        return None
     for text in (title + " " + tags, description):
         words = _words(text)
         for category, keys in CATEGORY_RULES:
@@ -121,7 +186,12 @@ def adult_recordings(sources: dict[str, Path] | None = None) -> pd.DataFrame:
             continue
         df = pd.read_csv(meta, dtype=str).fillna("")
         df["path"] = [str(directory / f) for f in df["file"]]
-        frames.append(df[df["category"] != ""])
+        for col in ("title", "tags"):
+            if col not in df:
+                df[col] = ""
+        # Re-checked here so metadata written before a NOT_CHICKEN_KEYS change can't let one through.
+        fake = [not_chicken(t, g) for t, g in zip(df["title"], df["tags"])]
+        frames.append(df[(df["category"] != "") & ~pd.Series(fake, index=df.index, dtype=bool)])
     if not frames:
         return pd.DataFrame(columns=METADATA_COLUMNS + ["path"])
     return pd.concat(frames, ignore_index=True)

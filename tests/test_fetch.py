@@ -55,6 +55,10 @@ def test_record_filters():
     assert fs.record_from_sound(_sound(2, license_="Attribution NonCommercial")) is None
     assert fs.record_from_sound(_sound(3, duration=120.0)) is None
     assert fs.record_from_sound(_sound(4, name="Door slam", tags=("door",))) is None
+    assert fs.record_from_sound(_sound(6, name="Chicken Scream - Roar", tags=("chicken", "dinosaur"))) is None
+    pig = _sound(7, name="Hens", tags=("hen",))
+    pig["description"] = "hens clucking, pigs in the background"
+    assert fs.record_from_sound(pig) is None
     rec = fs.record_from_sound(_sound(5, name="Hen", tags=("cackle", "egg")))
     assert rec["category"] == "cackle" and rec["license"].startswith("CC0") and rec["file"] == "fs_5.wav"
 

@@ -28,7 +28,10 @@ chicken-talk phrases                  # lists phrases and which are playable
 
 There is no free, labelled set of adult chicken calls, so adult sounds come from
 Freesound recordings (CC0 and CC-BY only), sorted into call types by their title
-and tags. The search needs a free API key:
+and tags. Only real chickens are kept: recordings whose title, tags or
+description mention toys, imitations, sound effects, cooking, or other animals,
+traffic or people in the recording are skipped (`NOT_CHICKEN_KEYS` in
+`chicken_talk/dataset.py`). The search needs a free API key:
 
 1. Make an account at https://freesound.org and request a key at
    https://freesound.org/apiv2/apply (any name and description will do).
@@ -47,14 +50,14 @@ Wikimedia recordings.
 
 | Phrase | English | Can play now | Asks first | Recognised by sound |
 |---|---|---|---|---|
-| cluck | I'm here. All's well. | yes (626 clips, often noisy) | | yes (fair) |
+| cluck | I'm here. All's well. | yes (383 clips, often noisy) | | yes (fair) |
 | food_call | Food here, come eat! | needs clips | | guess from rhythm (clucks) |
 | contentment_trill | All's well, I'm comfy. | needs clips | | guess from rhythm (clucks) |
-| egg_song | I laid an egg! | yes (46 clips) | | not yet (Teach mode) |
-| crow | This is my territory! | yes (299 clips) | **yes** | yes (often taken for a cluck) |
+| egg_song | I laid an egg! | yes (40 clips) | | not yet (Teach mode) |
+| crow | This is my territory! | yes (211 clips) | **yes** | yes (often taken for a cluck) |
 | aerial_alarm | Hawk! Take cover! | needs clips | **yes** | rarely (alarms seldom detected) |
 | ground_alarm | Predator on the ground! Watch out! | needs clips | **yes** | rarely (alarms seldom detected) |
-| distress_squawk | Help! I've been caught! | yes (43 clips) | **yes** | rarely (heard as an alarm) |
+| distress_squawk | Help! I've been caught! | yes (28 clips) | **yes** | rarely (heard as an alarm) |
 | gakel | I'm frustrated. I can't get what I want. | needs clips | | guess from rhythm (clucks) |
 | whine | I'm uneasy. | needs clips | | not yet (Teach mode) |
 | fast_cluck | Something good is coming! | needs clips | | not yet (Teach mode) |
@@ -122,25 +125,26 @@ caught.
 
 | Sound | Precision | Recall |
 |---|---|---|
-| chick distress | 0.73 | 0.87 |
-| chick pleasure | 0.53 | 0.31 |
-| cluck (adult) | 0.68 | 0.71 |
-| crow (adult) | 0.64 | 0.52 |
-| alarm (adult) | 0.23 | 0.04 |
+| chick distress | 0.74 | 0.87 |
+| chick pleasure | 0.57 | 0.38 |
+| cluck (adult) | 0.70 | 0.71 |
+| crow (adult) | 0.67 | 0.59 |
+| alarm (adult) | 0.00 | 0.00 |
 | cackle (adult) | 0.00 | 0.00 |
-| not a chicken (other) | 0.89 | 0.98 |
+| not a chicken (other) | 0.92 | 0.99 |
 
-Adult calls come from 316 Freesound and Wikimedia recordings, labelled from
-their titles and tags, so some labels are wrong.
+Adult calls come from 251 Freesound and Wikimedia recordings of real chickens
+only, labelled from their titles and tags, so some labels are wrong.
 
 - Distress peeps are recognised well. Most pleasure peeps get called distress.
-- Crows and clucks get mixed up: about 4 in 10 crows are called clucks.
+- Crows and clucks get mixed up: about 3 in 10 crows are called clucks.
 - Alarms and cackles are almost always called clucks. Teach mode is the fix.
 - Noise makes pleasure peeps much harder: with strong pink or white noise or
   echo, recall often falls below a third, and sometimes to zero.
-- Unseen non-chicken sounds are mostly ignored (speech 88-95%, synthetic
-  household sounds 80-100%), but about 4 in 10 macOS alert sounds get called a
-  cluck. Since adding adult calls, short tonal sounds can pass for clucks.
+- Unseen non-chicken sounds are mostly ignored (speech 91-96%, synthetic
+  household sounds 93-100%), but about 1 in 3 macOS alert sounds get called a
+  cluck or a crow. Since adding adult calls, short tonal sounds can pass for
+  adult calls.
 - These are chicks under 12 hours old in a recording box. Older chicks, adult
   birds, your microphone and your coop will differ. Teach mode is how the app
   learns them.
